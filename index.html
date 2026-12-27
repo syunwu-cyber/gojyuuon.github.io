@@ -55,6 +55,72 @@
       z-index: 999;
     }
 
+    /* === 國小直式注音排版（嚴格限制不超出國字高度 1em） === */
+    .zc {
+      display: inline-flex;
+      flex-direction: row;
+      align-items: center;
+      justify-content: center;
+      vertical-align: middle;
+      line-height: 1;
+      height: 1.05em;
+      margin: 0 0.06em;
+      white-space: nowrap;
+    }
+
+    .zc .ch {
+      display: inline-block;
+      line-height: 1;
+      font-size: 1em;
+    }
+
+    .zc .zy {
+      display: inline-flex;
+      flex-direction: row;
+      align-items: center;
+      justify-content: center;
+      height: 1em;
+      max-height: 1em;
+      margin-left: 0.08em;
+      overflow: visible;
+      color: rgba(248, 250, 252, 0.85);
+      font-weight: 500;
+      line-height: 1;
+    }
+
+    .zc .zy-col {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 1em;
+      max-height: 1em;
+      line-height: 0.92;
+      font-size: 0.30em;
+      letter-spacing: -0.05em;
+    }
+
+    .zc .zy-col.len-1 { font-size: 0.42em; line-height: 1; }
+    .zc .zy-col.len-2 { font-size: 0.36em; line-height: 0.96; }
+    .zc .zy-col.len-3 { font-size: 0.29em; line-height: 0.90; }
+
+    .zc .zy-dot {
+      font-size: 0.85em;
+      line-height: 0.5;
+      margin-bottom: 0.08em;
+    }
+
+    .zc .zy-tone {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.34em;
+      line-height: 1;
+      margin-left: 0.02em;
+      height: 1em;
+      transform: translateY(-0.08em);
+    }
+
     .clip-armor {
       clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px);
     }
@@ -85,15 +151,15 @@
     }
 
     .brand h1 {
-      font-size: 1.2rem;
-      letter-spacing: 1px;
+      font-size: 1.35rem;
+      letter-spacing: 0.5px;
       color: var(--gundam-white);
       display: flex;
       flex-direction: column;
-      line-height: 1.2;
+      line-height: 1.35;
     }
 
-    .brand h1 span {
+    .brand h1 span.sub {
       font-size: 0.72rem;
       color: var(--gundam-yellow);
       letter-spacing: 2px;
@@ -146,7 +212,7 @@
     nav {
       display: flex;
       justify-content: center;
-      gap: 8px;
+      gap: 10px;
       padding: 14px 16px 0;
       flex-wrap: wrap;
     }
@@ -156,7 +222,7 @@
       border: 1px solid rgba(56, 189, 248, 0.4);
       color: var(--text-main);
       padding: 10px 18px;
-      font-size: 0.95rem;
+      font-size: 1.05rem;
       font-weight: 700;
       cursor: pointer;
       display: inline-flex;
@@ -179,7 +245,7 @@
 
     main {
       flex: 1;
-      max-width: 960px;
+      max-width: 980px;
       width: 100%;
       margin: 0 auto;
       padding: 20px 16px 40px;
@@ -214,19 +280,25 @@
     }
 
     .hero h2 {
-      font-size: 1.5rem;
+      font-size: 1.65rem;
       color: var(--gundam-white);
-      margin-bottom: 6px;
+      margin-bottom: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
     }
 
     .hero p {
       color: var(--text-muted);
-      font-size: 0.95rem;
+      font-size: 1.05rem;
+      line-height: 1.9;
     }
 
     .mode-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
       gap: 16px;
       margin-top: 20px;
     }
@@ -256,23 +328,27 @@
       background: var(--gundam-red);
       color: #fff;
       letter-spacing: 1px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
     }
 
     .mode-card.blue .badge { background: var(--gundam-blue); }
     .mode-card.yellow .badge { background: var(--gundam-yellow); color: #0f172a; }
 
     .mode-card h3 {
-      font-size: 1.15rem;
+      font-size: 1.25rem;
       color: var(--gundam-white);
       display: flex;
       align-items: center;
       gap: 8px;
+      flex-wrap: wrap;
     }
 
     .mode-card p {
-      font-size: 0.88rem;
+      font-size: 0.98rem;
       color: var(--text-muted);
-      line-height: 1.5;
+      line-height: 1.8;
     }
 
     /* Quiz View */
@@ -280,10 +356,18 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
       margin-bottom: 14px;
-      font-size: 0.9rem;
+      font-size: 1.05rem;
       color: var(--hud-cyan);
       font-weight: 700;
+    }
+
+    .quiz-top span {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
     }
 
     .progress-bar {
@@ -312,11 +396,14 @@
     }
 
     .question-meta {
-      font-size: 0.82rem;
+      font-size: 1rem;
       color: var(--gundam-yellow);
-      letter-spacing: 1.5px;
+      letter-spacing: 0.5px;
       margin-bottom: 8px;
       font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
     }
 
     .question-char {
@@ -373,16 +460,21 @@
 
     .feedback-bar {
       margin-top: 18px;
-      min-height: 28px;
+      min-height: 32px;
       text-align: center;
-      font-size: 1rem;
+      font-size: 1.1rem;
       font-weight: 700;
+      line-height: 1.6;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
     }
 
     /* Buttons */
     .btn {
       padding: 10px 18px;
-      font-size: 0.92rem;
+      font-size: 1rem;
       font-weight: 700;
       cursor: pointer;
       border: 1px solid transparent;
@@ -459,16 +551,17 @@
     }
 
     .section-header h2 {
-      font-size: 1.25rem;
+      font-size: 1.35rem;
       color: var(--gundam-white);
       display: flex;
       align-items: center;
       gap: 8px;
+      flex-wrap: wrap;
     }
 
     .mistake-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(125px, 1fr));
       gap: 12px;
     }
 
@@ -486,20 +579,23 @@
     }
 
     .mistake-card .romaji {
-      font-size: 0.78rem;
+      font-size: 0.85rem;
       color: var(--hud-cyan);
-      margin-top: 2px;
+      margin-top: 4px;
     }
 
     .mistake-card .count {
-      font-size: 0.72rem;
+      font-size: 0.85rem;
       color: #fca5a5;
       margin-top: 6px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
     }
 
     .stats-row {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
       gap: 12px;
       margin-bottom: 20px;
     }
@@ -512,13 +608,17 @@
     }
 
     .stat-card .label {
-      font-size: 0.78rem;
+      font-size: 0.95rem;
       color: var(--text-muted);
-      margin-bottom: 4px;
+      margin-bottom: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
     }
 
     .stat-card .val {
-      font-size: 1.5rem;
+      font-size: 1.6rem;
       font-weight: 800;
       color: var(--gundam-yellow);
     }
@@ -535,7 +635,7 @@
     table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 0.88rem;
+      font-size: 0.95rem;
     }
 
     th, td {
@@ -553,15 +653,26 @@
       text-align: center;
       color: var(--text-muted);
       padding: 32px 16px;
-      font-size: 0.95rem;
+      font-size: 1.05rem;
+      line-height: 1.8;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
     }
 
     footer {
       text-align: center;
       padding: 14px;
-      font-size: 0.78rem;
+      font-size: 0.9rem;
       color: var(--text-muted);
       border-top: 1px solid rgba(56, 189, 248, 0.15);
+      line-height: 1.7;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
     }
   </style>
 </head>
@@ -570,29 +681,56 @@
   <!-- SVG Sprite Icons -->
   <svg width="0" height="0" style="position:absolute">
     <defs>
-      <!-- Gundam Head (V-Fin) -->
+      <!-- Upgraded RX-78-2 Gundam Head -->
       <symbol id="icon-gundam-head" viewBox="0 0 64 64">
-        <path d="M32 22 L6 8 L10 18 L32 30 L54 18 L58 8 Z" fill="#facc15" stroke="#0f172a" stroke-width="1.5"/>
-        <polygon points="32,12 24,20 26,30 32,26 38,30 40,20" fill="#dc2626"/>
-        <polygon points="16,24 48,24 44,50 32,58 20,50" fill="#f8fafc" stroke="#1e293b" stroke-width="2"/>
-        <polygon points="21,31 29,34 22,36" fill="#22c55e"/>
-        <polygon points="43,31 35,34 42,36" fill="#22c55e"/>
-        <polygon points="24,43 40,43 37,51 27,51" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1"/>
-        <rect x="29" y="51" width="6" height="6" fill="#dc2626"/>
+        <!-- Helmet Outer Shell & Side Ears -->
+        <polygon points="10,28 14,18 22,12 42,12 50,18 54,28 52,44 45,50 19,50 12,44" fill="#f8fafc" stroke="#1e293b" stroke-width="2" stroke-linejoin="round"/>
+        <!-- Side Vulcan / Cheek Vents -->
+        <rect x="8" y="29" width="4" height="10" rx="1" fill="#cbd5e1" stroke="#334155" stroke-width="1"/>
+        <rect x="52" y="29" width="4" height="10" rx="1" fill="#cbd5e1" stroke="#334155" stroke-width="1"/>
+        <circle cx="19" cy="24" r="1.4" fill="#facc15"/>
+        <circle cx="45" cy="24" r="1.4" fill="#facc15"/>
+        <!-- Forehead Red Crest -->
+        <polygon points="28,6 36,6 37,24 27,24" fill="#dc2626" stroke="#1e293b" stroke-width="1.5" stroke-linejoin="round"/>
+        <!-- Main Camera (Emerald Green) -->
+        <rect x="29.5" y="10" width="5" height="6" rx="0.8" fill="#22c55e" stroke="#0f172a" stroke-width="0.8"/>
+        <!-- Dark Recessed Eye Visor -->
+        <polygon points="18,31 46,31 43,38 32,40 21,38" fill="#0f172a"/>
+        <!-- Angled Dual Yellow Eyes -->
+        <polygon points="20,33 29,35.5 28,37.5 21,36" fill="#facc15"/>
+        <polygon points="44,33 35,35.5 36,37.5 43,36" fill="#facc15"/>
+        <!-- Tapered White Faceplate -->
+        <polygon points="21,38 32,40 43,38 40,51 24,51" fill="#f8fafc" stroke="#334155" stroke-width="1.4" stroke-linejoin="round"/>
+        <!-- Classic Two-Slit Mouth Vents -->
+        <line x1="25.5" y1="43.5" x2="38.5" y2="43.5" stroke="#1e293b" stroke-width="1.8" stroke-linecap="round"/>
+        <line x1="26.5" y1="47.2" x2="37.5" y2="47.2" stroke="#1e293b" stroke-width="1.8" stroke-linecap="round"/>
+        <!-- Red Chin Guard -->
+        <polygon points="28.5,51 35.5,51 34.5,57 29.5,57" fill="#dc2626" stroke="#1e293b" stroke-width="1.2" stroke-linejoin="round"/>
+        <!-- Sweeping White V-Fin Antennae -->
+        <polygon points="32,27 2,10 6,16 28,30" fill="#f8fafc" stroke="#1e293b" stroke-width="1.4" stroke-linejoin="round"/>
+        <polygon points="32,27 62,10 58,16 36,30" fill="#f8fafc" stroke="#1e293b" stroke-width="1.4" stroke-linejoin="round"/>
+        <!-- Subtle Golden-Yellow Inner V-Fin Accent -->
+        <line x1="27" y1="26.5" x2="6.5" y2="14" stroke="#facc15" stroke-width="1.4" stroke-linecap="round"/>
+        <line x1="37" y1="26.5" x2="57.5" y2="14" stroke="#facc15" stroke-width="1.4" stroke-linecap="round"/>
+        <!-- Red Pentagonal Center V-Fin Block -->
+        <polygon points="32,22 36.5,25 35,31.5 29,31.5 27.5,25" fill="#dc2626" stroke="#1e293b" stroke-width="1.3" stroke-linejoin="round"/>
       </symbol>
-      <!-- Gundam Shield -->
+
+      <!-- Shield -->
       <symbol id="icon-shield" viewBox="0 0 64 64">
         <polygon points="32,4 54,14 50,42 32,60 14,42 10,14" fill="#f8fafc" stroke="#334155" stroke-width="2"/>
         <polygon points="32,9 48,17 45,39 32,53 19,39 16,17" fill="#dc2626"/>
         <rect x="29" y="18" width="6" height="24" fill="#facc15"/>
         <rect x="21" y="25" width="22" height="6" fill="#facc15"/>
       </symbol>
+
       <!-- Beam Saber -->
       <symbol id="icon-saber" viewBox="0 0 64 64">
         <line x1="12" y1="52" x2="26" y2="38" stroke="#cbd5e1" stroke-width="7" stroke-linecap="round"/>
         <line x1="26" y1="38" x2="54" y2="10" stroke="#f472b6" stroke-width="6" stroke-linecap="round"/>
         <line x1="26" y1="38" x2="54" y2="10" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round"/>
       </symbol>
+
       <!-- Target Reticle -->
       <symbol id="icon-target" viewBox="0 0 64 64">
         <circle cx="32" cy="32" r="22" fill="none" stroke="currentColor" stroke-width="3"/>
@@ -602,26 +740,118 @@
         <line x1="4" y1="32" x2="18" y2="32" stroke="currentColor" stroke-width="3"/>
         <line x1="46" y1="32" x2="60" y2="32" stroke="currentColor" stroke-width="3"/>
       </symbol>
+
       <!-- E.F.S.F. Emblem -->
       <symbol id="icon-efsf" viewBox="0 0 64 64">
         <polygon points="32,6 56,52 8,52" fill="none" stroke="#facc15" stroke-width="4"/>
         <polygon points="32,20 44,46 20,46" fill="#1d4ed8"/>
         <circle cx="32" cy="36" r="5" fill="#facc15"/>
       </symbol>
+
+      <!-- Haro -->
+      <symbol id="icon-haro" viewBox="0 0 64 64">
+        <circle cx="32" cy="34" r="22" fill="#22c55e" stroke="#0f172a" stroke-width="2.5"/>
+        <path d="M14 26 Q32 18 50 26" fill="none" stroke="#15803d" stroke-width="2"/>
+        <ellipse cx="14" cy="24" rx="7" ry="3.5" transform="rotate(-25 14 24)" fill="#4ade80" stroke="#0f172a" stroke-width="1.5"/>
+        <ellipse cx="50" cy="24" rx="7" ry="3.5" transform="rotate(25 50 24)" fill="#4ade80" stroke="#0f172a" stroke-width="1.5"/>
+        <circle cx="24" cy="34" r="4" fill="#facc15" stroke="#0f172a" stroke-width="1.2"/>
+        <circle cx="40" cy="34" r="4" fill="#facc15" stroke="#0f172a" stroke-width="1.2"/>
+        <rect x="23" y="42" width="18" height="3" rx="1.5" fill="#0f172a"/>
+      </symbol>
+
+      <!-- Core Fighter -->
+      <symbol id="icon-core-fighter" viewBox="0 0 64 64">
+        <polygon points="32,6 42,26 58,42 40,42 36,56 28,56 24,42 6,42 22,26" fill="#1d4ed8" stroke="#f8fafc" stroke-width="2" stroke-linejoin="round"/>
+        <polygon points="32,12 37,26 27,26" fill="#f8fafc"/>
+        <polygon points="32,20 35,34 29,34" fill="#dc2626"/>
+        <rect x="29" y="34" width="6" height="8" fill="#facc15"/>
+      </symbol>
+
+      <!-- Beam Rifle -->
+      <symbol id="icon-beam-rifle" viewBox="0 0 64 64">
+        <rect x="10" y="28" width="44" height="8" rx="1" fill="#64748b" stroke="#f8fafc" stroke-width="1.5"/>
+        <rect x="52" y="30" width="8" height="4" fill="#f472b6"/>
+        <rect x="24" y="20" width="12" height="8" fill="#facc15" stroke="#0f172a" stroke-width="1.5"/>
+        <polygon points="18,36 24,36 21,48 15,48" fill="#475569" stroke="#f8fafc" stroke-width="1.2"/>
+      </symbol>
+
+      <!-- Thruster / Boost -->
+      <symbol id="icon-thruster" viewBox="0 0 64 64">
+        <polygon points="22,12 42,12 48,30 16,30" fill="#94a3b8" stroke="#f8fafc" stroke-width="2"/>
+        <polygon points="20,30 44,30 32,58" fill="#38bdf8"/>
+        <polygon points="25,30 39,30 32,48" fill="#facc15"/>
+      </symbol>
+
+      <!-- Radar -->
+      <symbol id="icon-radar" viewBox="0 0 64 64">
+        <circle cx="32" cy="32" r="24" fill="rgba(15,23,42,0.8)" stroke="#38bdf8" stroke-width="2.5"/>
+        <circle cx="32" cy="32" r="14" fill="none" stroke="rgba(56,189,248,0.45)" stroke-width="1.5"/>
+        <path d="M32 32 L50 16 A24 24 0 0 1 56 32 Z" fill="rgba(34,197,94,0.45)"/>
+        <line x1="32" y1="32" x2="50" y2="16" stroke="#22c55e" stroke-width="2"/>
+        <circle cx="32" cy="32" r="3" fill="#facc15"/>
+      </symbol>
+
+      <!-- Medal -->
+      <symbol id="icon-medal" viewBox="0 0 64 64">
+        <polygon points="20,6 30,6 32,26 24,26" fill="#dc2626"/>
+        <polygon points="34,6 44,6 40,26 32,26" fill="#1d4ed8"/>
+        <circle cx="32" cy="40" r="16" fill="#facc15" stroke="#f8fafc" stroke-width="2"/>
+        <polygon points="32,29 35.5,37 44,37 37,42 39.5,50 32,45 24.5,50 27,42 20,37 28.5,37" fill="#dc2626"/>
+      </symbol>
+
+      <!-- Speaker ON -->
+      <symbol id="icon-speaker-on" viewBox="0 0 24 24">
+        <polygon points="4,9 9,9 14,4 14,20 9,15 4,15" fill="currentColor"/>
+        <path d="M17.5 8.5a5 5 0 0 1 0 7M20 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      </symbol>
+
+      <!-- Speaker OFF -->
+      <symbol id="icon-speaker-off" viewBox="0 0 24 24">
+        <polygon points="4,9 9,9 14,4 14,20 9,15 4,15" fill="currentColor"/>
+        <line x1="17" y1="9" x2="22" y2="15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        <line x1="22" y1="9" x2="17" y2="15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      </symbol>
+
+      <!-- Trash / Reset -->
+      <symbol id="icon-trash" viewBox="0 0 24 24">
+        <polyline points="3 6 5 6 21 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        <path d="M19 6l-1 14H6L5 6m3 0V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+      </symbol>
+
+      <!-- Return -->
+      <symbol id="icon-return" viewBox="0 0 24 24">
+        <polyline points="9 14 4 9 9 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M20 20v-7a4 4 0 0 0-4-4H4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      </symbol>
+
+      <!-- Chart -->
+      <symbol id="icon-chart" viewBox="0 0 24 24">
+        <polyline points="3 17 9 11 13 15 21 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <polyline points="16 7 21 7 21 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+      </symbol>
+
+      <!-- Warning -->
+      <symbol id="icon-warning" viewBox="0 0 24 24">
+        <polygon points="12,3 22,20 2,20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+        <line x1="12" y1="9" x2="12" y2="14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        <circle cx="12" cy="17" r="1.2" fill="currentColor"/>
+      </symbol>
     </defs>
   </svg>
 
   <header>
     <div class="brand">
-      <svg width="40" height="40"><use href="#icon-gundam-head"/></svg>
+      <svg width="46" height="46"><use href="#icon-gundam-head"/></svg>
       <h1>
-        RX-78-2 五十音練習系統
-        <span>E.F.S.F. KANA TRAINING HUD</span>
+        <span class="zy-text">RX-78-2 五十音練習系統</span>
+        <span class="sub">E.F.S.F. KANA TRAINING HUD</span>
       </h1>
     </div>
     <div class="header-controls">
+      <svg width="28" height="28" title="Haro"><use href="#icon-haro"/></svg>
       <button id="sfxToggleBtn" class="sfx-toggle clip-btn" type="button">
         <span class="status-dot"></span>
+        <svg width="16" height="16"><use id="sfxIconUse" href="#icon-speaker-on"/></svg>
         <span id="sfxLabel">SFX: ON</span>
       </button>
     </div>
@@ -629,13 +859,13 @@
 
   <nav>
     <button class="nav-btn clip-btn active" data-view="home">
-      <svg width="18" height="18"><use href="#icon-efsf"/></svg>出擊整備
+      <svg width="18" height="18"><use href="#icon-efsf"/></svg><span class="zy-text">出擊整備</span>
     </button>
     <button class="nav-btn clip-btn" data-view="mistakes">
-      <svg width="18" height="18"><use href="#icon-shield"/></svg>錯題本 (<span id="mistakeBadge">0</span>)
+      <svg width="18" height="18"><use href="#icon-shield"/></svg><span class="zy-text">錯題本</span> (<span id="mistakeBadge">0</span>)
     </button>
     <button class="nav-btn clip-btn" data-view="history">
-      <svg width="18" height="18"><use href="#icon-target"/></svg>戰績分析
+      <svg width="18" height="18"><use href="#icon-radar"/></svg><span class="zy-text">戰績分析</span>
     </button>
   </nav>
 
@@ -643,24 +873,27 @@
     <!-- Home View -->
     <section id="view-home" class="panel clip-armor">
       <div class="hero">
-        <h2>選擇作戰訓練模式</h2>
-        <p>完整收錄 107 個假名（清音、撥音、濁音、半濁音、拗音），每輪 25 題三選一。</p>
+        <h2>
+          <svg width="28" height="28"><use href="#icon-core-fighter"/></svg>
+          <span class="zy-text">選擇作戰訓練模式</span>
+        </h2>
+        <p><span class="zy-text">完整收錄 107 個假名（清音、撥音、濁音、半濁音、拗音），每輪 25 題三選一。</span></p>
       </div>
       <div class="mode-grid">
         <div class="mode-card blue clip-armor" onclick="startQuiz('h2k')">
-          <span class="badge">MODE 01</span>
-          <h3><svg width="22" height="22"><use href="#icon-saber"/></svg>平假名 → 片假名</h3>
-          <p>題目顯示平假名，從三個片假名選項中選出正確對應答案。</p>
+          <span class="badge"><svg width="14" height="14"><use href="#icon-beam-rifle"/></svg>MODE 01</span>
+          <h3><svg width="22" height="22"><use href="#icon-saber"/></svg><span class="zy-text">平假名 → 片假名</span></h3>
+          <p><span class="zy-text">題目顯示平假名，從三個片假名選項中選出正確對應答案。</span></p>
         </div>
         <div class="mode-card clip-armor" onclick="startQuiz('k2h')">
-          <span class="badge">MODE 02</span>
-          <h3><svg width="22" height="22"><use href="#icon-target"/></svg>片假名 → 平假名</h3>
-          <p>題目顯示片假名，從三個平假名選項中選出正確對應答案。</p>
+          <span class="badge"><svg width="14" height="14"><use href="#icon-thruster"/></svg>MODE 02</span>
+          <h3><svg width="22" height="22"><use href="#icon-target"/></svg><span class="zy-text">片假名 → 平假名</span></h3>
+          <p><span class="zy-text">題目顯示片假名，從三個平假名選項中選出正確對應答案。</span></p>
         </div>
         <div class="mode-card yellow clip-armor" onclick="startQuiz('mistakes')">
-          <span class="badge">SPECIAL</span>
-          <h3><svg width="22" height="22"><use href="#icon-shield"/></svg>錯題本特訓</h3>
-          <p>針對曾答錯的假名進行集中複習，協助清除弱點目標。</p>
+          <span class="badge"><svg width="14" height="14"><use href="#icon-warning"/></svg>SPECIAL</span>
+          <h3><svg width="22" height="22"><use href="#icon-shield"/></svg><span class="zy-text">錯題本特訓</span></h3>
+          <p><span class="zy-text">針對曾答錯的假名進行集中複習，協助清除弱點目標。</span></p>
         </div>
       </div>
     </section>
@@ -668,38 +901,49 @@
     <!-- Quiz View -->
     <section id="view-quiz" class="panel clip-armor hidden">
       <div class="quiz-top">
-        <span id="quizModeLabel">MODE 01｜平假名 → 片假名</span>
-        <span id="quizProgressText">第 1 / 25 題</span>
+        <span id="quizModeLabel"></span>
+        <span id="quizProgressText"></span>
       </div>
       <div class="progress-bar">
         <div id="quizProgressFill" class="progress-fill"></div>
       </div>
 
       <div class="question-box clip-armor">
-        <div class="question-meta" id="questionCategory">清音</div>
+        <div class="question-meta" id="questionCategory"></div>
         <div class="question-char" id="questionChar">あ</div>
       </div>
 
       <div class="options-grid" id="optionsGrid"></div>
       <div class="feedback-bar" id="feedbackBar"></div>
 
-      <div style="margin-top: 20px; display:flex; justify-content:space-between;">
-        <button class="btn btn-secondary clip-btn" onclick="switchView('home')">中止任務返回</button>
-        <span style="color:var(--gundam-yellow); font-weight:700;" id="liveScore">目前得分：0</span>
+      <div style="margin-top: 20px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <button class="btn btn-secondary clip-btn" onclick="switchView('home')">
+          <svg width="16" height="16"><use href="#icon-return"/></svg><span class="zy-text">中止任務返回</span>
+        </button>
+        <span style="color:var(--gundam-yellow); font-weight:700; display:inline-flex; align-items:center; gap:6px;" id="liveScore"></span>
       </div>
     </section>
 
     <!-- Result View -->
     <section id="view-result" class="panel clip-armor hidden">
       <div class="result-box">
-        <svg width="64" height="64"><use href="#icon-gundam-head"/></svg>
-        <h2 style="margin-top:8px;">任務結算報告</h2>
+        <svg width="72" height="72"><use href="#icon-gundam-head"/></svg>
+        <h2 style="margin-top:8px; display:flex; align-items:center; justify-content:center; gap:8px;">
+          <svg width="26" height="26"><use href="#icon-medal"/></svg>
+          <span class="zy-text">任務結算報告</span>
+        </h2>
         <div class="result-score" id="resultAccuracy">100%</div>
-        <p id="resultSummary" style="color:var(--text-muted); font-size:1rem;">答對 25 / 25 題</p>
+        <p id="resultSummary" style="color:var(--text-muted); font-size:1.05rem;"></p>
         <div class="result-actions">
-          <button class="btn btn-primary clip-btn" id="retryBtn">再次出擊</button>
-          <button class="btn btn-secondary clip-btn" onclick="switchView('history')">檢視戰績趨勢圖</button>
-          <button class="btn btn-secondary clip-btn" onclick="switchView('home')">返回整備室</button>
+          <button class="btn btn-primary clip-btn" id="retryBtn">
+            <svg width="18" height="18"><use href="#icon-thruster"/></svg><span class="zy-text">再次出擊</span>
+          </button>
+          <button class="btn btn-secondary clip-btn" onclick="switchView('history')">
+            <svg width="18" height="18"><use href="#icon-chart"/></svg><span class="zy-text">檢視戰績趨勢圖</span>
+          </button>
+          <button class="btn btn-secondary clip-btn" onclick="switchView('home')">
+            <svg width="18" height="18"><use href="#icon-return"/></svg><span class="zy-text">返回整備室</span>
+          </button>
         </div>
       </div>
     </section>
@@ -707,10 +951,14 @@
     <!-- Mistakes View -->
     <section id="view-mistakes" class="panel clip-armor hidden">
       <div class="section-header">
-        <h2><svg width="24" height="24"><use href="#icon-shield"/></svg>錯題本（弱點清單）</h2>
+        <h2><svg width="24" height="24"><use href="#icon-shield"/></svg><span class="zy-text">錯題本（弱點清單）</span></h2>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button class="btn btn-primary clip-btn" onclick="startQuiz('mistakes')">開始錯題特訓</button>
-          <button class="btn btn-danger clip-btn" onclick="resetMistakes()">重置錯題本</button>
+          <button class="btn btn-primary clip-btn" onclick="startQuiz('mistakes')">
+            <svg width="18" height="18"><use href="#icon-beam-rifle"/></svg><span class="zy-text">開始錯題特訓</span>
+          </button>
+          <button class="btn btn-danger clip-btn" onclick="resetMistakes()">
+            <svg width="16" height="16"><use href="#icon-trash"/></svg><span class="zy-text">重置錯題本</span>
+          </button>
         </div>
       </div>
       <div id="mistakesContent"></div>
@@ -719,20 +967,22 @@
     <!-- History View -->
     <section id="view-history" class="panel clip-armor hidden">
       <div class="section-header">
-        <h2><svg width="24" height="24"><use href="#icon-target"/></svg>戰績分析與作答趨勢圖</h2>
-        <button class="btn btn-danger clip-btn" onclick="resetHistory()">重置歷史紀錄</button>
+        <h2><svg width="24" height="24"><use href="#icon-radar"/></svg><span class="zy-text">戰績分析與作答趨勢圖</span></h2>
+        <button class="btn btn-danger clip-btn" onclick="resetHistory()">
+          <svg width="16" height="16"><use href="#icon-trash"/></svg><span class="zy-text">重置歷史紀錄</span>
+        </button>
       </div>
       <div class="stats-row">
         <div class="stat-card clip-btn">
-          <div class="label">總作答輪數</div>
+          <div class="label"><svg width="18" height="18"><use href="#icon-core-fighter"/></svg><span class="zy-text">總作答輪數</span></div>
           <div class="val" id="statRounds">0</div>
         </div>
         <div class="stat-card clip-btn">
-          <div class="label">累計作答題數</div>
+          <div class="label"><svg width="18" height="18"><use href="#icon-target"/></svg><span class="zy-text">累計作答題數</span></div>
           <div class="val" id="statQuestions">0</div>
         </div>
         <div class="stat-card clip-btn">
-          <div class="label">平均正確率</div>
+          <div class="label"><svg width="18" height="18"><use href="#icon-medal"/></svg><span class="zy-text">平均正確率</span></div>
           <div class="val" id="statAvgAcc">0%</div>
         </div>
       </div>
@@ -744,11 +994,76 @@
   </main>
 
   <footer>
-    E.F.S.F. 五十音練習系統｜資料自動儲存於瀏覽器 localStorage（共 107 音）
+    <svg width="20" height="20"><use href="#icon-efsf"/></svg>
+    <span class="zy-text">E.F.S.F. 五十音練習系統｜資料自動儲存於瀏覽器 localStorage（共 107 音）</span>
   </footer>
 
   <script>
-    // Complete 107 Kana dataset (Seion 45 + Hatsuon 1 + Dakuon 20 + Handakuon 5 + Yoon 36)
+    // === 國字注音字典（涵蓋介面所有國字） ===
+    const ZY_MAP = {
+      "五":"ㄨˇ","十":"ㄕˊ","音":"ㄧㄣ","練":"ㄌㄧㄢˋ","習":"ㄒㄧˊ","系":"ㄒㄧˋ","統":"ㄊㄨㄥˇ",
+      "出":"ㄔㄨ","擊":"ㄐㄧˊ","整":"ㄓㄥˇ","備":"ㄅㄟˋ",
+      "錯":"ㄘㄨㄛˋ","題":"ㄊㄧˊ","本":"ㄅㄣˇ",
+      "戰":"ㄓㄢˋ","績":"ㄐㄧ","分":"ㄈㄣ","析":"ㄒㄧ",
+      "選":"ㄒㄩㄢˇ","擇":"ㄗㄜˊ","作":"ㄗㄨㄛˋ","訓":"ㄒㄩㄣˋ","模":"ㄇㄛˊ","式":"ㄕˋ",
+      "完":"ㄨㄢˊ","收":"ㄕㄡ","錄":"ㄌㄨˋ","個":"ㄍㄜˋ","假":"ㄐㄧㄚˇ","名":"ㄇㄧㄥˊ",
+      "清":"ㄑㄧㄥ","撥":"ㄅㄛ","濁":"ㄓㄨㄛˊ","半":"ㄅㄢˋ","拗":"ㄠˋ",
+      "每":"ㄇㄟˇ","輪":"ㄌㄨㄣˊ","三":"ㄙㄢ","一":"ㄧ",
+      "平":"ㄆㄧㄥˊ","片":"ㄆㄧㄢˋ",
+      "目":"ㄇㄨˋ","顯":"ㄒㄧㄢˇ","示":"ㄕˋ","從":"ㄘㄨㄥˊ","項":"ㄒㄧㄤˋ","中":"ㄓㄨㄥ",
+      "正":"ㄓㄥˋ","確":"ㄑㄩㄝˋ","對":"ㄉㄨㄟˋ","應":"ㄧㄥˋ","答":"ㄉㄚˊ","案":"ㄢˋ",
+      "特":"ㄊㄜˋ","針":"ㄓㄣ","曾":"ㄘㄥˊ","進":"ㄐㄧㄣˋ","行":"ㄒㄧㄥˊ","集":"ㄐㄧˊ",
+      "復":"ㄈㄨˋ","協":"ㄒㄧㄝˊ","助":"ㄓㄨˋ","除":"ㄔㄨˊ","弱":"ㄖㄨㄛˋ","點":"ㄉㄧㄢˇ",
+      "標":"ㄅㄧㄠ","請":"ㄑㄧㄥˇ","第":"ㄉㄧˋ","止":"ㄓˇ","任":"ㄖㄣˋ","務":"ㄨˋ",
+      "返":"ㄈㄢˇ","回":"ㄏㄨㄟˊ","前":"ㄑㄧㄢˊ","得":"ㄉㄜˊ",
+      "結":"ㄐㄧㄝˊ","算":"ㄙㄨㄢˋ","報":"ㄅㄠˋ","告":"ㄍㄠˋ",
+      "再":"ㄗㄞˋ","次":"ㄘˋ","檢":"ㄐㄧㄢˇ","視":"ㄕˋ","趨":"ㄑㄩ","勢":"ㄕˋ","圖":"ㄊㄨˊ",
+      "室":"ㄕˋ","單":"ㄉㄢ","開":"ㄎㄞ","始":"ㄕˇ","重":"ㄔㄨㄥˊ","置":"ㄓˋ",
+      "與":"ㄩˇ","歷":"ㄌㄧˋ","史":"ㄕˇ","紀":"ㄐㄧˋ","總":"ㄗㄨㄥˇ","數":"ㄕㄨˋ",
+      "累":"ㄌㄟˇ","計":"ㄐㄧˋ","均":"ㄐㄩㄣ","率":"ㄌㄩˋ",
+      "資":"ㄗ","料":"ㄌㄧㄠˋ","自":"ㄗˋ","動":"ㄉㄨㄥˋ","儲":"ㄔㄨˇ","存":"ㄘㄨㄣˊ",
+      "於":"ㄩˊ","瀏":"ㄌㄧㄡˊ","覽":"ㄌㄢˇ","器":"ㄑㄧˋ","共":"ㄍㄨㄥˋ",
+      "命":"ㄇㄧㄥˋ","失":"ㄕ","誤":"ㄨˋ","狀":"ㄓㄨㄤˋ","況":"ㄎㄨㄤˋ","良":"ㄌㄧㄤˊ","好":"ㄏㄠˇ",
+      "尚":"ㄕㄤˋ","無":"ㄨˊ","成":"ㄔㄥˊ","後":"ㄏㄡˋ","將":"ㄐㄧㄤ","此":"ㄘˇ",
+      "日":"ㄖˋ","期":"ㄑㄧˊ","時":"ㄕˊ","間":"ㄐㄧㄢ","有":"ㄧㄡˇ","空":"ㄎㄨㄥ",
+      "先":"ㄒㄧㄢ","般":"ㄅㄢ","測":"ㄘㄜˋ","驗":"ㄧㄢˋ","沒":"ㄇㄟˊ","定":"ㄉㄧㄥˋ",
+      "要":"ㄧㄠˋ","嗎":"ㄇㄚ˙","的":"ㄉㄜ˙","在":"ㄗㄞˋ","為":"ㄨㄟˊ","以":"ㄧˇ","及":"ㄐㄧˊ"
+    };
+
+    function formatZhuyinHTML(text) {
+      let html = "";
+      for (const ch of text) {
+        const zy = ZY_MAP[ch];
+        if (!zy) {
+          html += ch;
+          continue;
+        }
+        const isLight = zy.includes("˙");
+        let tone = "";
+        let base = zy.replace("˙", "");
+        const m = base.match(/[ˊˇˋ]/);
+        if (m) {
+          tone = m[0];
+          base = base.replace(tone, "");
+        }
+        const lenClass = `len-${Math.min(3, Math.max(1, base.length))}`;
+        let colHTML = isLight ? `<span class="zy-dot">˙</span>` : "";
+        for (const sym of base) {
+          colHTML += `<span>${sym}</span>`;
+        }
+        const toneHTML = tone ? `<span class="zy-tone">${tone}</span>` : "";
+        html += `<span class="zc"><span class="ch">${ch}</span><span class="zy"><span class="zy-col ${lenClass}">${colHTML}</span>${toneHTML}</span></span>`;
+      }
+      return html;
+    }
+
+    function applyStaticZhuyin() {
+      document.querySelectorAll(".zy-text").forEach(el => {
+        el.innerHTML = formatZhuyinHTML(el.textContent);
+      });
+    }
+
+    // Complete 107 Kana dataset
     const KANA_DATA = [
       // 清音 (45)
       { h: "あ", k: "ア", r: "a", c: "清音" }, { h: "い", k: "イ", r: "i", c: "清音" }, { h: "う", k: "ウ", r: "u", c: "清音" }, { h: "え", k: "エ", r: "e", c: "清音" }, { h: "お", k: "オ", r: "o", c: "清音" },
@@ -841,12 +1156,15 @@
     function updateSfxBtn() {
       const btn = document.getElementById("sfxToggleBtn");
       const label = document.getElementById("sfxLabel");
+      const iconUse = document.getElementById("sfxIconUse");
       if (sfxEnabled) {
         btn.classList.remove("off");
         label.textContent = "SFX: ON";
+        iconUse.setAttribute("href", "#icon-speaker-on");
       } else {
         btn.classList.add("off");
         label.textContent = "SFX: OFF";
+        iconUse.setAttribute("href", "#icon-speaker-off");
       }
     }
 
@@ -923,8 +1241,13 @@
         k2h: "MODE 02｜片假名 → 平假名",
         mistakes: "SPECIAL｜錯題本特訓"
       };
-      document.getElementById("quizModeLabel").textContent = modeNames[mode];
-      document.getElementById("liveScore").textContent = `目前得分：0`;
+      const modeIcons = {
+        h2k: "#icon-saber",
+        k2h: "#icon-target",
+        mistakes: "#icon-shield"
+      };
+      document.getElementById("quizModeLabel").innerHTML = `<svg width="18" height="18"><use href="${modeIcons[mode]}"/></svg>${formatZhuyinHTML(modeNames[mode])}`;
+      document.getElementById("liveScore").innerHTML = `<svg width="18" height="18"><use href="#icon-medal"/></svg>${formatZhuyinHTML("目前得分：0")}`;
 
       switchView("quiz");
       renderQuestion();
@@ -935,11 +1258,11 @@
       const askHiragana = currentMode === "h2k" || (currentMode === "mistakes" && Math.random() > 0.5);
       q._askHiragana = askHiragana;
 
-      document.getElementById("quizProgressText").textContent = `第 ${currentIndex + 1} / ${questions.length} 題`;
+      document.getElementById("quizProgressText").innerHTML = `<svg width="16" height="16"><use href="#icon-radar"/></svg>${formatZhuyinHTML(`第 ${currentIndex + 1} / ${questions.length} 題`)}`;
       document.getElementById("quizProgressFill").style.width = `${((currentIndex) / questions.length) * 100}%`;
-      document.getElementById("questionCategory").textContent = `${q.c}｜${askHiragana ? "請選出對應片假名" : "請選出對應平假名"}`;
+      document.getElementById("questionCategory").innerHTML = `<svg width="16" height="16"><use href="#icon-core-fighter"/></svg>${formatZhuyinHTML(`${q.c}｜${askHiragana ? "請選出對應片假名" : "請選出對應平假名"}`)}`;
       document.getElementById("questionChar").textContent = askHiragana ? q.h : q.k;
-      document.getElementById("feedbackBar").textContent = "";
+      document.getElementById("feedbackBar").innerHTML = "";
 
       const distractors = shuffle(KANA_DATA.filter(item => item.h !== q.h)).slice(0, 2);
       const options = shuffle([q, ...distractors]);
@@ -973,7 +1296,7 @@
         score++;
         sfxCorrect();
         feedback.style.color = "var(--hud-green)";
-        feedback.textContent = `命中目標！ ${correctItem.h} / ${correctItem.k} (${correctItem.r})`;
+        feedback.innerHTML = `<svg width="20" height="20"><use href="#icon-target"/></svg>${formatZhuyinHTML(`命中目標！ ${correctItem.h} / ${correctItem.k} (${correctItem.r})`)}`;
         if (currentMode === "mistakes" && mistakes[correctItem.h]) {
           delete mistakes[correctItem.h];
           localStorage.setItem(STORAGE_KEYS.mistakes, JSON.stringify(mistakes));
@@ -983,13 +1306,13 @@
         sfxWrong();
         btn.classList.add("wrong");
         feedback.style.color = "#fca5a5";
-        feedback.textContent = `失誤！正確答案：${correctItem.h} / ${correctItem.k} (${correctItem.r})`;
+        feedback.innerHTML = `<svg width="20" height="20"><use href="#icon-warning"/></svg>${formatZhuyinHTML(`失誤！正確答案：${correctItem.h} / ${correctItem.k} (${correctItem.r})`)}`;
         mistakes[correctItem.h] = (mistakes[correctItem.h] || 0) + 1;
         localStorage.setItem(STORAGE_KEYS.mistakes, JSON.stringify(mistakes));
         updateMistakeBadge();
       }
 
-      document.getElementById("liveScore").textContent = `目前得分：${score}`;
+      document.getElementById("liveScore").innerHTML = `<svg width="18" height="18"><use href="#icon-medal"/></svg>${formatZhuyinHTML(`目前得分：${score}`)}`;
       document.getElementById("quizProgressFill").style.width = `${((currentIndex + 1) / questions.length) * 100}%`;
 
       setTimeout(() => {
@@ -1006,9 +1329,10 @@
       sfxFinish();
       const total = questions.length;
       const accuracy = Math.round((score / total) * 100);
+      const modeText = currentMode === "h2k" ? "平→片" : currentMode === "k2h" ? "片→平" : "錯題特訓";
       const record = {
         date: new Date().toLocaleString("zh-TW", { hour12: false }),
-        mode: currentMode === "h2k" ? "平→片" : currentMode === "k2h" ? "片→平" : "錯題特訓",
+        mode: modeText,
         score,
         total,
         accuracy
@@ -1017,7 +1341,7 @@
       localStorage.setItem(STORAGE_KEYS.history, JSON.stringify(historyList));
 
       document.getElementById("resultAccuracy").textContent = `${accuracy}%`;
-      document.getElementById("resultSummary").textContent = `答對 ${score} / ${total} 題（模式：${record.mode}）`;
+      document.getElementById("resultSummary").innerHTML = formatZhuyinHTML(`答對 ${score} / ${total} 題（模式：${record.mode}）`);
       document.getElementById("retryBtn").onclick = () => startQuiz(currentMode);
 
       switchView("result");
@@ -1028,7 +1352,7 @@
       const container = document.getElementById("mistakesContent");
       const keys = Object.keys(mistakes);
       if (keys.length === 0) {
-        container.innerHTML = `<div class="empty-msg">目前沒有錯題紀錄，狀況良好！</div>`;
+        container.innerHTML = `<div class="empty-msg"><svg width="42" height="42"><use href="#icon-haro"/></svg><div>${formatZhuyinHTML("目前沒有錯題紀錄，狀況良好！")}</div></div>`;
         return;
       }
       const grid = document.createElement("div");
@@ -1040,8 +1364,8 @@
         card.className = "mistake-card clip-btn";
         card.innerHTML = `
           <div class="pair">${item.h} / ${item.k}</div>
-          <div class="romaji">${item.r} (${item.c})</div>
-          <div class="count">失誤 ${mistakes[h]} 次</div>
+          <div class="romaji">${item.r} (${formatZhuyinHTML(item.c)})</div>
+          <div class="count"><svg width="14" height="14"><use href="#icon-warning"/></svg>${formatZhuyinHTML(`失誤 ${mistakes[h]} 次`)}</div>
         `;
         grid.appendChild(card);
       });
@@ -1115,7 +1439,7 @@
 
       const wrap = document.getElementById("historyTableWrap");
       if (rounds === 0) {
-        wrap.innerHTML = `<div class="empty-msg">尚無作答歷史紀錄，完成一輪測驗後將顯示於此。</div>`;
+        wrap.innerHTML = `<div class="empty-msg"><svg width="42" height="42"><use href="#icon-radar"/></svg><div>${formatZhuyinHTML("尚無作答歷史紀錄，完成一輪測驗後將顯示於此。")}</div></div>`;
         return;
       }
 
@@ -1123,7 +1447,7 @@
         <tr>
           <td>#${rounds - idx}</td>
           <td>${r.date}</td>
-          <td>${r.mode}</td>
+          <td>${formatZhuyinHTML(r.mode)}</td>
           <td>${r.score} / ${r.total}</td>
           <td style="color:var(--gundam-yellow); font-weight:700;">${r.accuracy}%</td>
         </tr>
@@ -1133,11 +1457,11 @@
         <table>
           <thead>
             <tr>
-              <th>輪次</th>
-              <th>日期時間</th>
-              <th>模式</th>
-              <th>得分</th>
-              <th>正確率</th>
+              <th>${formatZhuyinHTML("輪次")}</th>
+              <th>${formatZhuyinHTML("日期時間")}</th>
+              <th>${formatZhuyinHTML("模式")}</th>
+              <th>${formatZhuyinHTML("得分")}</th>
+              <th>${formatZhuyinHTML("正確率")}</th>
             </tr>
           </thead>
           <tbody>${rows}</tbody>
@@ -1154,6 +1478,7 @@
     }
 
     // Init
+    applyStaticZhuyin();
     updateSfxBtn();
     updateMistakeBadge();
   </script>
