@@ -1,2 +1,0 @@
-# gojyuuon.github.io
-gojyuuon
