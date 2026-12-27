@@ -1,0 +1,1161 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RX-78-2 五十音練習系統 | E.F.S.F. HUD</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root {
+      --bg-dark: #0b101b;
+      --bg-panel: rgba(16, 24, 40, 0.88);
+      --border-blue: #1e40af;
+      --gundam-blue: #1d4ed8;
+      --gundam-red: #dc2626;
+      --gundam-yellow: #facc15;
+      --gundam-white: #f8fafc;
+      --hud-cyan: #38bdf8;
+      --hud-green: #22c55e;
+      --text-main: #e2e8f0;
+      --text-muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Noto Sans TC", "Microsoft JhengHei", system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-dark);
+      background-image:
+        linear-gradient(rgba(56, 189, 248, 0.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(56, 189, 248, 0.06) 1px, transparent 1px);
+      background-size: 28px 28px;
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    /* HUD scanline overlay */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background: repeating-linear-gradient(
+        to bottom,
+        transparent 0px,
+        transparent 3px,
+        rgba(0, 0, 0, 0.14) 4px
+      );
+      pointer-events: none;
+      z-index: 999;
+    }
+
+    .clip-armor {
+      clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px);
+    }
+
+    .clip-btn {
+      clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+    }
+
+    header {
+      background: linear-gradient(90deg, #0f172a 0%, #1e293b 50%, #0f172a 100%);
+      border-bottom: 2px solid var(--hud-cyan);
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 4px 20px rgba(56, 189, 248, 0.15);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand h1 {
+      font-size: 1.2rem;
+      letter-spacing: 1px;
+      color: var(--gundam-white);
+      display: flex;
+      flex-direction: column;
+      line-height: 1.2;
+    }
+
+    .brand h1 span {
+      font-size: 0.72rem;
+      color: var(--gundam-yellow);
+      letter-spacing: 2px;
+      font-weight: 700;
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .sfx-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #0f172a;
+      border: 1px solid var(--hud-cyan);
+      color: var(--hud-cyan);
+      padding: 6px 12px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .sfx-toggle:hover {
+      background: rgba(56, 189, 248, 0.15);
+    }
+
+    .sfx-toggle.off {
+      border-color: #64748b;
+      color: #94a3b8;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--hud-green);
+      box-shadow: 0 0 8px var(--hud-green);
+    }
+
+    .sfx-toggle.off .status-dot {
+      background: #64748b;
+      box-shadow: none;
+    }
+
+    nav {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      padding: 14px 16px 0;
+      flex-wrap: wrap;
+    }
+
+    .nav-btn {
+      background: rgba(30, 41, 59, 0.8);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      color: var(--text-main);
+      padding: 10px 18px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.2s;
+    }
+
+    .nav-btn:hover {
+      border-color: var(--gundam-yellow);
+      color: var(--gundam-yellow);
+    }
+
+    .nav-btn.active {
+      background: var(--gundam-blue);
+      border-color: var(--hud-cyan);
+      color: #fff;
+      box-shadow: 0 0 12px rgba(29, 78, 216, 0.6);
+    }
+
+    main {
+      flex: 1;
+      max-width: 960px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 20px 16px 40px;
+    }
+
+    .panel {
+      background: var(--bg-panel);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      padding: 24px;
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.45);
+      position: relative;
+    }
+
+    .panel::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 28px;
+      height: 4px;
+      background: var(--gundam-yellow);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Home View */
+    .hero {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .hero h2 {
+      font-size: 1.5rem;
+      color: var(--gundam-white);
+      margin-bottom: 6px;
+    }
+
+    .hero p {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    .mode-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
+      margin-top: 20px;
+    }
+
+    .mode-card {
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      cursor: pointer;
+      transition: transform 0.18s, border-color 0.18s, box-shadow 0.18s;
+    }
+
+    .mode-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--gundam-yellow);
+      box-shadow: 0 6px 20px rgba(250, 204, 21, 0.18);
+    }
+
+    .mode-card .badge {
+      align-self: flex-start;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 3px 8px;
+      background: var(--gundam-red);
+      color: #fff;
+      letter-spacing: 1px;
+    }
+
+    .mode-card.blue .badge { background: var(--gundam-blue); }
+    .mode-card.yellow .badge { background: var(--gundam-yellow); color: #0f172a; }
+
+    .mode-card h3 {
+      font-size: 1.15rem;
+      color: var(--gundam-white);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .mode-card p {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    /* Quiz View */
+    .quiz-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      font-size: 0.9rem;
+      color: var(--hud-cyan);
+      font-weight: 700;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 10px;
+      background: #0f172a;
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      margin-bottom: 24px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--gundam-blue), var(--hud-cyan));
+      width: 0%;
+      transition: width 0.25s ease;
+    }
+
+    .question-box {
+      text-align: center;
+      padding: 28px 16px;
+      background: radial-gradient(circle at center, rgba(29, 78, 216, 0.2) 0%, rgba(15, 23, 42, 0.8) 70%);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      margin-bottom: 24px;
+      position: relative;
+    }
+
+    .question-meta {
+      font-size: 0.82rem;
+      color: var(--gundam-yellow);
+      letter-spacing: 1.5px;
+      margin-bottom: 8px;
+      font-weight: 700;
+    }
+
+    .question-char {
+      font-size: 4.5rem;
+      font-weight: 900;
+      color: var(--gundam-white);
+      text-shadow: 0 0 18px rgba(56, 189, 248, 0.55);
+      line-height: 1.2;
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    @media (max-width: 600px) {
+      .options-grid {
+        grid-template-columns: 1fr;
+      }
+      .question-char {
+        font-size: 3.6rem;
+      }
+    }
+
+    .option-btn {
+      background: #1e293b;
+      border: 2px solid rgba(56, 189, 248, 0.45);
+      color: var(--gundam-white);
+      font-size: 2.2rem;
+      font-weight: 800;
+      padding: 20px 12px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--gundam-yellow);
+      background: #273549;
+      transform: translateY(-2px);
+    }
+
+    .option-btn.correct {
+      background: rgba(34, 197, 94, 0.25);
+      border-color: var(--hud-green);
+      color: #86efac;
+    }
+
+    .option-btn.wrong {
+      background: rgba(220, 38, 38, 0.28);
+      border-color: var(--gundam-red);
+      color: #fca5a5;
+    }
+
+    .feedback-bar {
+      margin-top: 18px;
+      min-height: 28px;
+      text-align: center;
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    /* Buttons */
+    .btn {
+      padding: 10px 18px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid transparent;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.18s;
+    }
+
+    .btn-primary {
+      background: var(--gundam-blue);
+      color: #fff;
+      border-color: var(--hud-cyan);
+    }
+
+    .btn-primary:hover {
+      background: #2563eb;
+    }
+
+    .btn-danger {
+      background: rgba(220, 38, 38, 0.2);
+      color: #fca5a5;
+      border-color: var(--gundam-red);
+    }
+
+    .btn-danger:hover {
+      background: var(--gundam-red);
+      color: #fff;
+    }
+
+    .btn-secondary {
+      background: #1e293b;
+      color: var(--text-main);
+      border-color: #475569;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--hud-cyan);
+      color: var(--hud-cyan);
+    }
+
+    /* Result View */
+    .result-box {
+      text-align: center;
+      padding: 16px 0;
+    }
+
+    .result-score {
+      font-size: 3.2rem;
+      font-weight: 900;
+      color: var(--gundam-yellow);
+      margin: 10px 0;
+    }
+
+    .result-actions {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin-top: 22px;
+      flex-wrap: wrap;
+    }
+
+    /* Mistakes & History */
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid rgba(56, 189, 248, 0.25);
+      padding-bottom: 12px;
+    }
+
+    .section-header h2 {
+      font-size: 1.25rem;
+      color: var(--gundam-white);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .mistake-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+      gap: 12px;
+    }
+
+    .mistake-card {
+      background: #0f172a;
+      border: 1px solid rgba(220, 38, 38, 0.5);
+      padding: 12px;
+      text-align: center;
+    }
+
+    .mistake-card .pair {
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: var(--gundam-white);
+    }
+
+    .mistake-card .romaji {
+      font-size: 0.78rem;
+      color: var(--hud-cyan);
+      margin-top: 2px;
+    }
+
+    .mistake-card .count {
+      font-size: 0.72rem;
+      color: #fca5a5;
+      margin-top: 6px;
+    }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .stat-card {
+      background: #0f172a;
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      padding: 14px;
+      text-align: center;
+    }
+
+    .stat-card .label {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .stat-card .val {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--gundam-yellow);
+    }
+
+    .chart-wrap {
+      background: #0f172a;
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      padding: 16px;
+      margin-bottom: 20px;
+      height: 260px;
+      position: relative;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+
+    th, td {
+      padding: 10px 8px;
+      text-align: left;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+    }
+
+    th {
+      color: var(--hud-cyan);
+      font-weight: 700;
+    }
+
+    .empty-msg {
+      text-align: center;
+      color: var(--text-muted);
+      padding: 32px 16px;
+      font-size: 0.95rem;
+    }
+
+    footer {
+      text-align: center;
+      padding: 14px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      border-top: 1px solid rgba(56, 189, 248, 0.15);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- SVG Sprite Icons -->
+  <svg width="0" height="0" style="position:absolute">
+    <defs>
+      <!-- Gundam Head (V-Fin) -->
+      <symbol id="icon-gundam-head" viewBox="0 0 64 64">
+        <path d="M32 22 L6 8 L10 18 L32 30 L54 18 L58 8 Z" fill="#facc15" stroke="#0f172a" stroke-width="1.5"/>
+        <polygon points="32,12 24,20 26,30 32,26 38,30 40,20" fill="#dc2626"/>
+        <polygon points="16,24 48,24 44,50 32,58 20,50" fill="#f8fafc" stroke="#1e293b" stroke-width="2"/>
+        <polygon points="21,31 29,34 22,36" fill="#22c55e"/>
+        <polygon points="43,31 35,34 42,36" fill="#22c55e"/>
+        <polygon points="24,43 40,43 37,51 27,51" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1"/>
+        <rect x="29" y="51" width="6" height="6" fill="#dc2626"/>
+      </symbol>
+      <!-- Gundam Shield -->
+      <symbol id="icon-shield" viewBox="0 0 64 64">
+        <polygon points="32,4 54,14 50,42 32,60 14,42 10,14" fill="#f8fafc" stroke="#334155" stroke-width="2"/>
+        <polygon points="32,9 48,17 45,39 32,53 19,39 16,17" fill="#dc2626"/>
+        <rect x="29" y="18" width="6" height="24" fill="#facc15"/>
+        <rect x="21" y="25" width="22" height="6" fill="#facc15"/>
+      </symbol>
+      <!-- Beam Saber -->
+      <symbol id="icon-saber" viewBox="0 0 64 64">
+        <line x1="12" y1="52" x2="26" y2="38" stroke="#cbd5e1" stroke-width="7" stroke-linecap="round"/>
+        <line x1="26" y1="38" x2="54" y2="10" stroke="#f472b6" stroke-width="6" stroke-linecap="round"/>
+        <line x1="26" y1="38" x2="54" y2="10" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round"/>
+      </symbol>
+      <!-- Target Reticle -->
+      <symbol id="icon-target" viewBox="0 0 64 64">
+        <circle cx="32" cy="32" r="22" fill="none" stroke="currentColor" stroke-width="3"/>
+        <circle cx="32" cy="32" r="6" fill="none" stroke="currentColor" stroke-width="2.5"/>
+        <line x1="32" y1="4" x2="32" y2="18" stroke="currentColor" stroke-width="3"/>
+        <line x1="32" y1="46" x2="32" y2="60" stroke="currentColor" stroke-width="3"/>
+        <line x1="4" y1="32" x2="18" y2="32" stroke="currentColor" stroke-width="3"/>
+        <line x1="46" y1="32" x2="60" y2="32" stroke="currentColor" stroke-width="3"/>
+      </symbol>
+      <!-- E.F.S.F. Emblem -->
+      <symbol id="icon-efsf" viewBox="0 0 64 64">
+        <polygon points="32,6 56,52 8,52" fill="none" stroke="#facc15" stroke-width="4"/>
+        <polygon points="32,20 44,46 20,46" fill="#1d4ed8"/>
+        <circle cx="32" cy="36" r="5" fill="#facc15"/>
+      </symbol>
+    </defs>
+  </svg>
+
+  <header>
+    <div class="brand">
+      <svg width="40" height="40"><use href="#icon-gundam-head"/></svg>
+      <h1>
+        RX-78-2 五十音練習系統
+        <span>E.F.S.F. KANA TRAINING HUD</span>
+      </h1>
+    </div>
+    <div class="header-controls">
+      <button id="sfxToggleBtn" class="sfx-toggle clip-btn" type="button">
+        <span class="status-dot"></span>
+        <span id="sfxLabel">SFX: ON</span>
+      </button>
+    </div>
+  </header>
+
+  <nav>
+    <button class="nav-btn clip-btn active" data-view="home">
+      <svg width="18" height="18"><use href="#icon-efsf"/></svg>出擊整備
+    </button>
+    <button class="nav-btn clip-btn" data-view="mistakes">
+      <svg width="18" height="18"><use href="#icon-shield"/></svg>錯題本 (<span id="mistakeBadge">0</span>)
+    </button>
+    <button class="nav-btn clip-btn" data-view="history">
+      <svg width="18" height="18"><use href="#icon-target"/></svg>戰績分析
+    </button>
+  </nav>
+
+  <main>
+    <!-- Home View -->
+    <section id="view-home" class="panel clip-armor">
+      <div class="hero">
+        <h2>選擇作戰訓練模式</h2>
+        <p>完整收錄 107 個假名（清音、撥音、濁音、半濁音、拗音），每輪 25 題三選一。</p>
+      </div>
+      <div class="mode-grid">
+        <div class="mode-card blue clip-armor" onclick="startQuiz('h2k')">
+          <span class="badge">MODE 01</span>
+          <h3><svg width="22" height="22"><use href="#icon-saber"/></svg>平假名 → 片假名</h3>
+          <p>題目顯示平假名，從三個片假名選項中選出正確對應答案。</p>
+        </div>
+        <div class="mode-card clip-armor" onclick="startQuiz('k2h')">
+          <span class="badge">MODE 02</span>
+          <h3><svg width="22" height="22"><use href="#icon-target"/></svg>片假名 → 平假名</h3>
+          <p>題目顯示片假名，從三個平假名選項中選出正確對應答案。</p>
+        </div>
+        <div class="mode-card yellow clip-armor" onclick="startQuiz('mistakes')">
+          <span class="badge">SPECIAL</span>
+          <h3><svg width="22" height="22"><use href="#icon-shield"/></svg>錯題本特訓</h3>
+          <p>針對曾答錯的假名進行集中複習，協助清除弱點目標。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Quiz View -->
+    <section id="view-quiz" class="panel clip-armor hidden">
+      <div class="quiz-top">
+        <span id="quizModeLabel">MODE 01｜平假名 → 片假名</span>
+        <span id="quizProgressText">第 1 / 25 題</span>
+      </div>
+      <div class="progress-bar">
+        <div id="quizProgressFill" class="progress-fill"></div>
+      </div>
+
+      <div class="question-box clip-armor">
+        <div class="question-meta" id="questionCategory">清音</div>
+        <div class="question-char" id="questionChar">あ</div>
+      </div>
+
+      <div class="options-grid" id="optionsGrid"></div>
+      <div class="feedback-bar" id="feedbackBar"></div>
+
+      <div style="margin-top: 20px; display:flex; justify-content:space-between;">
+        <button class="btn btn-secondary clip-btn" onclick="switchView('home')">中止任務返回</button>
+        <span style="color:var(--gundam-yellow); font-weight:700;" id="liveScore">目前得分：0</span>
+      </div>
+    </section>
+
+    <!-- Result View -->
+    <section id="view-result" class="panel clip-armor hidden">
+      <div class="result-box">
+        <svg width="64" height="64"><use href="#icon-gundam-head"/></svg>
+        <h2 style="margin-top:8px;">任務結算報告</h2>
+        <div class="result-score" id="resultAccuracy">100%</div>
+        <p id="resultSummary" style="color:var(--text-muted); font-size:1rem;">答對 25 / 25 題</p>
+        <div class="result-actions">
+          <button class="btn btn-primary clip-btn" id="retryBtn">再次出擊</button>
+          <button class="btn btn-secondary clip-btn" onclick="switchView('history')">檢視戰績趨勢圖</button>
+          <button class="btn btn-secondary clip-btn" onclick="switchView('home')">返回整備室</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Mistakes View -->
+    <section id="view-mistakes" class="panel clip-armor hidden">
+      <div class="section-header">
+        <h2><svg width="24" height="24"><use href="#icon-shield"/></svg>錯題本（弱點清單）</h2>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-primary clip-btn" onclick="startQuiz('mistakes')">開始錯題特訓</button>
+          <button class="btn btn-danger clip-btn" onclick="resetMistakes()">重置錯題本</button>
+        </div>
+      </div>
+      <div id="mistakesContent"></div>
+    </section>
+
+    <!-- History View -->
+    <section id="view-history" class="panel clip-armor hidden">
+      <div class="section-header">
+        <h2><svg width="24" height="24"><use href="#icon-target"/></svg>戰績分析與作答趨勢圖</h2>
+        <button class="btn btn-danger clip-btn" onclick="resetHistory()">重置歷史紀錄</button>
+      </div>
+      <div class="stats-row">
+        <div class="stat-card clip-btn">
+          <div class="label">總作答輪數</div>
+          <div class="val" id="statRounds">0</div>
+        </div>
+        <div class="stat-card clip-btn">
+          <div class="label">累計作答題數</div>
+          <div class="val" id="statQuestions">0</div>
+        </div>
+        <div class="stat-card clip-btn">
+          <div class="label">平均正確率</div>
+          <div class="val" id="statAvgAcc">0%</div>
+        </div>
+      </div>
+      <div class="chart-wrap clip-armor">
+        <canvas id="trendChart"></canvas>
+      </div>
+      <div id="historyTableWrap"></div>
+    </section>
+  </main>
+
+  <footer>
+    E.F.S.F. 五十音練習系統｜資料自動儲存於瀏覽器 localStorage（共 107 音）
+  </footer>
+
+  <script>
+    // Complete 107 Kana dataset (Seion 45 + Hatsuon 1 + Dakuon 20 + Handakuon 5 + Yoon 36)
+    const KANA_DATA = [
+      // 清音 (45)
+      { h: "あ", k: "ア", r: "a", c: "清音" }, { h: "い", k: "イ", r: "i", c: "清音" }, { h: "う", k: "ウ", r: "u", c: "清音" }, { h: "え", k: "エ", r: "e", c: "清音" }, { h: "お", k: "オ", r: "o", c: "清音" },
+      { h: "か", k: "カ", r: "ka", c: "清音" }, { h: "き", k: "キ", r: "ki", c: "清音" }, { h: "く", k: "ク", r: "ku", c: "清音" }, { h: "け", k: "ケ", r: "ke", c: "清音" }, { h: "こ", k: "コ", r: "ko", c: "清音" },
+      { h: "さ", k: "サ", r: "sa", c: "清音" }, { h: "し", k: "シ", r: "shi", c: "清音" }, { h: "す", k: "ス", r: "su", c: "清音" }, { h: "せ", k: "セ", r: "se", c: "清音" }, { h: "そ", k: "ソ", r: "so", c: "清音" },
+      { h: "た", k: "タ", r: "ta", c: "清音" }, { h: "ち", k: "チ", r: "chi", c: "清音" }, { h: "つ", k: "ツ", r: "tsu", c: "清音" }, { h: "て", k: "テ", r: "te", c: "清音" }, { h: "と", k: "ト", r: "to", c: "清音" },
+      { h: "な", k: "ナ", r: "na", c: "清音" }, { h: "に", k: "ニ", r: "ni", c: "清音" }, { h: "ぬ", k: "ヌ", r: "nu", c: "清音" }, { h: "ね", k: "ネ", r: "ne", c: "清音" }, { h: "の", k: "ノ", r: "no", c: "清音" },
+      { h: "は", k: "ハ", r: "ha", c: "清音" }, { h: "ひ", k: "ヒ", r: "hi", c: "清音" }, { h: "ふ", k: "フ", r: "fu", c: "清音" }, { h: "へ", k: "ヘ", r: "he", c: "清音" }, { h: "ほ", k: "ホ", r: "ho", c: "清音" },
+      { h: "ま", k: "マ", r: "ma", c: "清音" }, { h: "み", k: "ミ", r: "mi", c: "清音" }, { h: "む", k: "ム", r: "mu", c: "清音" }, { h: "め", k: "メ", r: "me", c: "清音" }, { h: "も", k: "モ", r: "mo", c: "清音" },
+      { h: "や", k: "ヤ", r: "ya", c: "清音" }, { h: "ゆ", k: "ユ", r: "yu", c: "清音" }, { h: "よ", k: "ヨ", r: "yo", c: "清音" },
+      { h: "ら", k: "ラ", r: "ra", c: "清音" }, { h: "り", k: "リ", r: "ri", c: "清音" }, { h: "る", k: "ル", r: "ru", c: "清音" }, { h: "れ", k: "レ", r: "re", c: "清音" }, { h: "ろ", k: "ロ", r: "ro", c: "清音" },
+      { h: "わ", k: "ワ", r: "wa", c: "清音" }, { h: "を", k: "ヲ", r: "wo", c: "清音" },
+      // 撥音 (1)
+      { h: "ん", k: "ン", r: "n", c: "撥音" },
+      // 濁音 (20)
+      { h: "が", k: "ガ", r: "ga", c: "濁音" }, { h: "ぎ", k: "ギ", r: "gi", c: "濁音" }, { h: "ぐ", k: "グ", r: "gu", c: "濁音" }, { h: "げ", k: "ゲ", r: "ge", c: "濁音" }, { h: "ご", k: "ゴ", r: "go", c: "濁音" },
+      { h: "ざ", k: "ザ", r: "za", c: "濁音" }, { h: "じ", k: "ジ", r: "ji", c: "濁音" }, { h: "ず", k: "ズ", r: "zu", c: "濁音" }, { h: "ぜ", k: "ゼ", r: "ze", c: "濁音" }, { h: "ぞ", k: "ゾ", r: "zo", c: "濁音" },
+      { h: "だ", k: "ダ", r: "da", c: "濁音" }, { h: "ぢ", k: "ヂ", r: "ji", c: "濁音" }, { h: "づ", k: "ヅ", r: "zu", c: "濁音" }, { h: "で", k: "デ", r: "de", c: "濁音" }, { h: "ど", k: "ド", r: "do", c: "濁音" },
+      { h: "ば", k: "バ", r: "ba", c: "濁音" }, { h: "び", k: "ビ", r: "bi", c: "濁音" }, { h: "ぶ", k: "ブ", r: "bu", c: "濁音" }, { h: "べ", k: "ベ", r: "be", c: "濁音" }, { h: "ぼ", k: "ボ", r: "bo", c: "濁音" },
+      // 半濁音 (5)
+      { h: "ぱ", k: "パ", r: "pa", c: "半濁音" }, { h: "ぴ", k: "ピ", r: "pi", c: "半濁音" }, { h: "ぷ", k: "プ", r: "pu", c: "半濁音" }, { h: "ぺ", k: "ペ", r: "pe", c: "半濁音" }, { h: "ぽ", k: "ポ", r: "po", c: "半濁音" },
+      // 拗音 (36)
+      { h: "きゃ", k: "キャ", r: "kya", c: "拗音" }, { h: "きゅ", k: "キュ", r: "kyu", c: "拗音" }, { h: "きょ", k: "キョ", r: "kyo", c: "拗音" },
+      { h: "しゃ", k: "シャ", r: "sha", c: "拗音" }, { h: "しゅ", k: "シュ", r: "shu", c: "拗音" }, { h: "しょ", k: "ショ", r: "sho", c: "拗音" },
+      { h: "ちゃ", k: "チャ", r: "cha", c: "拗音" }, { h: "ちゅ", k: "チュ", r: "chu", c: "拗音" }, { h: "ちょ", k: "チョ", r: "cho", c: "拗音" },
+      { h: "にゃ", k: "ニャ", r: "nya", c: "拗音" }, { h: "にゅ", k: "ニュ", r: "nyu", c: "拗音" }, { h: "にょ", k: "ニョ", r: "nyo", c: "拗音" },
+      { h: "ひゃ", k: "ヒャ", r: "hya", c: "拗音" }, { h: "ひゅ", k: "ヒュ", r: "hyu", c: "拗音" }, { h: "ひょ", k: "ヒョ", r: "hyo", c: "拗音" },
+      { h: "みゃ", k: "ミャ", r: "mya", c: "拗音" }, { h: "みゅ", k: "ミュ", r: "myu", c: "拗音" }, { h: "みょ", k: "ミョ", r: "myo", c: "拗音" },
+      { h: "りゃ", k: "リャ", r: "rya", c: "拗音" }, { h: "りゅ", k: "リュ", r: "ryu", c: "拗音" }, { h: "りょ", k: "リョ", r: "ryo", c: "拗音" },
+      { h: "ぎゃ", k: "ギャ", r: "gya", c: "拗音" }, { h: "ぎゅ", k: "ギュ", r: "gyu", c: "拗音" }, { h: "ぎょ", k: "ギョ", r: "gyo", c: "拗音" },
+      { h: "じゃ", k: "ジャ", r: "ja", c: "拗音" }, { h: "じゅ", k: "ジュ", r: "ju", c: "拗音" }, { h: "じょ", k: "ジョ", r: "jo", c: "拗音" },
+      { h: "ぢゃ", k: "ヂャ", r: "ja", c: "拗音" }, { h: "ぢゅ", k: "ヂュ", r: "ju", c: "拗音" }, { h: "ぢょ", k: "ヂョ", r: "jo", c: "拗音" },
+      { h: "びゃ", k: "ビャ", r: "bya", c: "拗音" }, { h: "びゅ", k: "ビュ", r: "byu", c: "拗音" }, { h: "びょ", k: "ビョ", r: "byo", c: "拗音" },
+      { h: "ぴゃ", k: "ピャ", r: "pya", c: "拗音" }, { h: "ぴゅ", k: "ピュ", r: "pyu", c: "拗音" }, { h: "ぴょ", k: "ピョ", r: "pyo", c: "拗音" }
+    ];
+
+    const STORAGE_KEYS = {
+      mistakes: "gundam_kana_mistakes_v1",
+      history: "gundam_kana_history_v1",
+      sfx: "gundam_kana_sfx_v1"
+    };
+
+    let sfxEnabled = JSON.parse(localStorage.getItem(STORAGE_KEYS.sfx) ?? "true");
+    let mistakes = JSON.parse(localStorage.getItem(STORAGE_KEYS.mistakes) || "{}");
+    let historyList = JSON.parse(localStorage.getItem(STORAGE_KEYS.history) || "[]");
+    let trendChartInstance = null;
+
+    // Web Audio API Sound Effects
+    let audioCtx = null;
+    function getAudioCtx() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      return audioCtx;
+    }
+
+    function playTone(freq, duration, type = "square", gainVal = 0.06, endFreq = null) {
+      if (!sfxEnabled) return;
+      try {
+        const ctx = getAudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, ctx.currentTime);
+        if (endFreq) osc.frequency.exponentialRampToValueAtTime(endFreq, ctx.currentTime + duration);
+        gain.gain.setValueAtTime(gainVal, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + duration);
+      } catch (e) {}
+    }
+
+    function sfxClick() { playTone(880, 0.05, "triangle", 0.05, 620); }
+    function sfxLaunch() { playTone(220, 0.25, "sawtooth", 0.05, 660); }
+    function sfxCorrect() {
+      playTone(660, 0.09, "sine", 0.08);
+      setTimeout(() => playTone(990, 0.14, "sine", 0.08), 80);
+    }
+    function sfxWrong() {
+      playTone(210, 0.14, "sawtooth", 0.07, 150);
+      setTimeout(() => playTone(160, 0.18, "sawtooth", 0.07, 110), 110);
+    }
+    function sfxFinish() {
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+        setTimeout(() => playTone(f, 0.18, "triangle", 0.06), i * 90);
+      });
+    }
+
+    function updateSfxBtn() {
+      const btn = document.getElementById("sfxToggleBtn");
+      const label = document.getElementById("sfxLabel");
+      if (sfxEnabled) {
+        btn.classList.remove("off");
+        label.textContent = "SFX: ON";
+      } else {
+        btn.classList.add("off");
+        label.textContent = "SFX: OFF";
+      }
+    }
+
+    document.getElementById("sfxToggleBtn").addEventListener("click", () => {
+      sfxEnabled = !sfxEnabled;
+      localStorage.setItem(STORAGE_KEYS.sfx, JSON.stringify(sfxEnabled));
+      updateSfxBtn();
+      if (sfxEnabled) sfxClick();
+    });
+
+    // Navigation
+    document.querySelectorAll(".nav-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        sfxClick();
+        switchView(btn.dataset.view);
+      });
+    });
+
+    function switchView(viewName) {
+      ["home", "quiz", "result", "mistakes", "history"].forEach(v => {
+        document.getElementById(`view-${v}`).classList.toggle("hidden", v !== viewName);
+      });
+      document.querySelectorAll(".nav-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.view === viewName);
+      });
+      if (viewName === "mistakes") renderMistakes();
+      if (viewName === "history") renderHistory();
+      updateMistakeBadge();
+    }
+
+    function updateMistakeBadge() {
+      document.getElementById("mistakeBadge").textContent = Object.keys(mistakes).length;
+    }
+
+    // Quiz State
+    let currentMode = "h2k";
+    let questions = [];
+    let currentIndex = 0;
+    let score = 0;
+    let isLocked = false;
+
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function startQuiz(mode) {
+      sfxLaunch();
+      currentMode = mode;
+      score = 0;
+      currentIndex = 0;
+      isLocked = false;
+
+      let pool = KANA_DATA;
+      if (mode === "mistakes") {
+        const keys = Object.keys(mistakes);
+        if (keys.length === 0) {
+          alert("目前錯題本為空！請先進行一般測驗累積錯題。");
+          switchView("home");
+          return;
+        }
+        pool = KANA_DATA.filter(item => keys.includes(item.h));
+      }
+
+      const targetCount = mode === "mistakes" ? Math.min(25, pool.length) : 25;
+      questions = shuffle(pool).slice(0, targetCount);
+
+      const modeNames = {
+        h2k: "MODE 01｜平假名 → 片假名",
+        k2h: "MODE 02｜片假名 → 平假名",
+        mistakes: "SPECIAL｜錯題本特訓"
+      };
+      document.getElementById("quizModeLabel").textContent = modeNames[mode];
+      document.getElementById("liveScore").textContent = `目前得分：0`;
+
+      switchView("quiz");
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      const q = questions[currentIndex];
+      const askHiragana = currentMode === "h2k" || (currentMode === "mistakes" && Math.random() > 0.5);
+      q._askHiragana = askHiragana;
+
+      document.getElementById("quizProgressText").textContent = `第 ${currentIndex + 1} / ${questions.length} 題`;
+      document.getElementById("quizProgressFill").style.width = `${((currentIndex) / questions.length) * 100}%`;
+      document.getElementById("questionCategory").textContent = `${q.c}｜${askHiragana ? "請選出對應片假名" : "請選出對應平假名"}`;
+      document.getElementById("questionChar").textContent = askHiragana ? q.h : q.k;
+      document.getElementById("feedbackBar").textContent = "";
+
+      const distractors = shuffle(KANA_DATA.filter(item => item.h !== q.h)).slice(0, 2);
+      const options = shuffle([q, ...distractors]);
+
+      const grid = document.getElementById("optionsGrid");
+      grid.innerHTML = "";
+      options.forEach(opt => {
+        const btn = document.createElement("button");
+        btn.className = "option-btn clip-btn";
+        btn.textContent = askHiragana ? opt.k : opt.h;
+        btn.onclick = () => selectAnswer(btn, opt, q);
+        grid.appendChild(btn);
+      });
+      isLocked = false;
+    }
+
+    function selectAnswer(btn, selected, correctItem) {
+      if (isLocked) return;
+      isLocked = true;
+
+      const isCorrect = selected.h === correctItem.h;
+      const buttons = document.querySelectorAll(".option-btn");
+      buttons.forEach(b => {
+        b.disabled = true;
+        const targetText = correctItem._askHiragana ? correctItem.k : correctItem.h;
+        if (b.textContent === targetText) b.classList.add("correct");
+      });
+
+      const feedback = document.getElementById("feedbackBar");
+      if (isCorrect) {
+        score++;
+        sfxCorrect();
+        feedback.style.color = "var(--hud-green)";
+        feedback.textContent = `命中目標！ ${correctItem.h} / ${correctItem.k} (${correctItem.r})`;
+        if (currentMode === "mistakes" && mistakes[correctItem.h]) {
+          delete mistakes[correctItem.h];
+          localStorage.setItem(STORAGE_KEYS.mistakes, JSON.stringify(mistakes));
+          updateMistakeBadge();
+        }
+      } else {
+        sfxWrong();
+        btn.classList.add("wrong");
+        feedback.style.color = "#fca5a5";
+        feedback.textContent = `失誤！正確答案：${correctItem.h} / ${correctItem.k} (${correctItem.r})`;
+        mistakes[correctItem.h] = (mistakes[correctItem.h] || 0) + 1;
+        localStorage.setItem(STORAGE_KEYS.mistakes, JSON.stringify(mistakes));
+        updateMistakeBadge();
+      }
+
+      document.getElementById("liveScore").textContent = `目前得分：${score}`;
+      document.getElementById("quizProgressFill").style.width = `${((currentIndex + 1) / questions.length) * 100}%`;
+
+      setTimeout(() => {
+        currentIndex++;
+        if (currentIndex < questions.length) {
+          renderQuestion();
+        } else {
+          finishQuiz();
+        }
+      }, 750);
+    }
+
+    function finishQuiz() {
+      sfxFinish();
+      const total = questions.length;
+      const accuracy = Math.round((score / total) * 100);
+      const record = {
+        date: new Date().toLocaleString("zh-TW", { hour12: false }),
+        mode: currentMode === "h2k" ? "平→片" : currentMode === "k2h" ? "片→平" : "錯題特訓",
+        score,
+        total,
+        accuracy
+      };
+      historyList.push(record);
+      localStorage.setItem(STORAGE_KEYS.history, JSON.stringify(historyList));
+
+      document.getElementById("resultAccuracy").textContent = `${accuracy}%`;
+      document.getElementById("resultSummary").textContent = `答對 ${score} / ${total} 題（模式：${record.mode}）`;
+      document.getElementById("retryBtn").onclick = () => startQuiz(currentMode);
+
+      switchView("result");
+    }
+
+    // Mistakes View
+    function renderMistakes() {
+      const container = document.getElementById("mistakesContent");
+      const keys = Object.keys(mistakes);
+      if (keys.length === 0) {
+        container.innerHTML = `<div class="empty-msg">目前沒有錯題紀錄，狀況良好！</div>`;
+        return;
+      }
+      const grid = document.createElement("div");
+      grid.className = "mistake-grid";
+      keys.sort((a, b) => mistakes[b] - mistakes[a]).forEach(h => {
+        const item = KANA_DATA.find(k => k.h === h);
+        if (!item) return;
+        const card = document.createElement("div");
+        card.className = "mistake-card clip-btn";
+        card.innerHTML = `
+          <div class="pair">${item.h} / ${item.k}</div>
+          <div class="romaji">${item.r} (${item.c})</div>
+          <div class="count">失誤 ${mistakes[h]} 次</div>
+        `;
+        grid.appendChild(card);
+      });
+      container.innerHTML = "";
+      container.appendChild(grid);
+    }
+
+    function resetMistakes() {
+      sfxClick();
+      if (!confirm("確定要重置所有錯題本紀錄嗎？")) return;
+      mistakes = {};
+      localStorage.setItem(STORAGE_KEYS.mistakes, JSON.stringify(mistakes));
+      updateMistakeBadge();
+      renderMistakes();
+    }
+
+    // History View & Chart.js
+    function renderHistory() {
+      const rounds = historyList.length;
+      const totalQ = historyList.reduce((sum, r) => sum + r.total, 0);
+      const totalS = historyList.reduce((sum, r) => sum + r.score, 0);
+      const avgAcc = totalQ ? Math.round((totalS / totalQ) * 100) : 0;
+
+      document.getElementById("statRounds").textContent = rounds;
+      document.getElementById("statQuestions").textContent = totalQ;
+      document.getElementById("statAvgAcc").textContent = `${avgAcc}%`;
+
+      const ctx = document.getElementById("trendChart").getContext("2d");
+      if (trendChartInstance) trendChartInstance.destroy();
+
+      const labels = historyList.map((_, i) => `#${i + 1}`);
+      const dataPoints = historyList.map(r => r.accuracy);
+
+      trendChartInstance = new Chart(ctx, {
+        type: "line",
+        data: {
+          labels,
+          datasets: [{
+            label: "作答正確率 (%)",
+            data: dataPoints,
+            borderColor: "#38bdf8",
+            backgroundColor: "rgba(56, 189, 248, 0.18)",
+            pointBackgroundColor: "#facc15",
+            pointBorderColor: "#0f172a",
+            pointRadius: 5,
+            borderWidth: 2.5,
+            fill: true,
+            tension: 0.25
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            y: {
+              min: 0,
+              max: 100,
+              ticks: { color: "#94a3b8", callback: v => v + "%" },
+              grid: { color: "rgba(148, 163, 184, 0.15)" }
+            },
+            x: {
+              ticks: { color: "#94a3b8" },
+              grid: { color: "rgba(148, 163, 184, 0.08)" }
+            }
+          },
+          plugins: {
+            legend: { labels: { color: "#e2e8f0" } }
+          }
+        }
+      });
+
+      const wrap = document.getElementById("historyTableWrap");
+      if (rounds === 0) {
+        wrap.innerHTML = `<div class="empty-msg">尚無作答歷史紀錄，完成一輪測驗後將顯示於此。</div>`;
+        return;
+      }
+
+      const rows = [...historyList].reverse().map((r, idx) => `
+        <tr>
+          <td>#${rounds - idx}</td>
+          <td>${r.date}</td>
+          <td>${r.mode}</td>
+          <td>${r.score} / ${r.total}</td>
+          <td style="color:var(--gundam-yellow); font-weight:700;">${r.accuracy}%</td>
+        </tr>
+      `).join("");
+
+      wrap.innerHTML = `
+        <table>
+          <thead>
+            <tr>
+              <th>輪次</th>
+              <th>日期時間</th>
+              <th>模式</th>
+              <th>得分</th>
+              <th>正確率</th>
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+      `;
+    }
+
+    function resetHistory() {
+      sfxClick();
+      if (!confirm("確定要重置所有作答歷史紀錄與趨勢圖嗎？")) return;
+      historyList = [];
+      localStorage.setItem(STORAGE_KEYS.history, JSON.stringify(historyList));
+      renderHistory();
+    }
+
+    // Init
+    updateSfxBtn();
+    updateMistakeBadge();
+  </script>
+</body>
+</html>
